@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JASATECH — Data dari udara, sistem di darat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@200;300;400;500&family=Space+Grotesk:wght@300;400;500&family=Sora:wght@200;300;400&family=Manrope:wght@200;300;400;500&family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#070A0C;
+  --panel:rgba(9,13,16,.88);
+  --champagne:#CBB994;
+  --champagne-dim:#8A7E63;
+  --steel:#8FA3AB;
+  --bone:#E9E6DF;
+  --bone-dim:#8B9296;
+  --edge:rgba(233,230,223,.09);
+  --sans: sans-serif;
+  --display: sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--bone);
+  font-family:var(--sans);font-weight:300;line-height:1.68;letter-spacing:-.005em;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+#scene{position:fixed;inset:0;z-index:0}
+body::after{
+  content:'';position:fixed;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 45%,transparent 46%,rgba(7,10,12,.55) 100%);
+}
+.wrap{position:relative;z-index:2;perspective:1200px;perspective-origin:50% 38%;
+  background:linear-gradient(180deg,transparent 0,transparent 88vh,rgba(7,10,12,.45) 120vh,rgba(7,10,12,.45) 100%)}
+.pad{max-width:1160px;margin:0 auto;padding:0 28px}
+h1,h2,h3,h4,p,.lede,.sec-intro,.cell b{text-shadow:0 2px 22px rgba(7,10,12,.95),0 0 6px rgba(7,10,12,.8)}
+.mono{font-family:var(--mono);font-size:.68rem;letter-spacing:.16em;text-transform:uppercase}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:10;backdrop-filter:blur(14px);
+  background:linear-gradient(180deg,rgba(7,10,12,.8),rgba(7,10,12,0));border-bottom:1px solid var(--edge)}
+.nav-in{max-width:1160px;margin:0 auto;padding:16px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+.mark{font-family:var(--display);font-weight:500;letter-spacing:.24em;font-size:.86rem}
+.mark span{color:var(--champagne)}
+.nav-links{display:flex;gap:26px;align-items:center}
+.nav-links a{color:var(--bone-dim);text-decoration:none;transition:color .25s}
+.nav-links a:hover,.nav-links a:focus-visible{color:var(--champagne)}
+
+header{min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:46px}
+.coord{color:var(--steel);margin-bottom:22px}
+h1{font-family:var(--display);font-weight:200;font-size:clamp(2.4rem,6.6vw,4.9rem);line-height:1.0;letter-spacing:-.045em;max-width:16ch}
+h1 em{font-style:normal;font-weight:400;color:var(--champagne);letter-spacing:-.04em}
+.lede{margin-top:26px;max-width:46ch;font-size:1rem;color:var(--bone-dim)}
+.readout{display:flex;flex-wrap:wrap;gap:1px;margin-top:44px;background:var(--edge);border:1px solid var(--edge)}
+.cell{flex:1 1 150px;background:rgba(7,10,12,.62);padding:16px 18px}
+.cell b{display:block;font-family:var(--display);font-weight:300;font-size:1.62rem;letter-spacing:-.03em;color:var(--bone)}
+.cell i{font-style:normal;color:var(--bone-dim)}
+
+section.pad{padding:220px 28px 120px;position:relative}
+.eyebrow{color:var(--champagne);margin-bottom:18px;display:block}
+h2{font-family:var(--display);font-weight:200;font-size:clamp(1.8rem,3.8vw,2.9rem);letter-spacing:-.04em;line-height:1.1;max-width:19ch}
+.sec-intro{margin-top:18px;max-width:52ch;color:var(--bone-dim)}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(258px,1fr));gap:1px;margin-top:54px;background:var(--edge);border:1px solid var(--edge)}
+.card{background:var(--panel);padding:34px 28px 38px;position:relative;transition:background .4s}
+.card:hover{background:rgba(15,21,25,.9)}
+.card::before{content:'';position:absolute;left:0;top:0;width:1px;height:0;background:var(--champagne);transition:height .45s cubic-bezier(.2,.7,.3,1)}
+.card:hover::before{height:100%}
+.card h3{font-family:var(--display);font-weight:400;font-size:1.14rem;letter-spacing:-.02em;margin:14px 0 12px}
+.card p{color:var(--bone-dim);font-size:.92rem}
+.card .mono{color:var(--champagne-dim)}
+.tags{margin-top:20px;display:flex;flex-wrap:wrap;gap:7px}
+.tag{font-family:var(--mono);font-size:.63rem;letter-spacing:.08em;padding:4px 9px;border:1px solid var(--edge);color:var(--bone-dim)}
+
+.steps{margin-top:54px;border-top:1px solid var(--edge)}
+.step{display:grid;grid-template-columns:76px 1fr;gap:20px;padding:26px 0;border-bottom:1px solid var(--edge);align-items:baseline}
+.step .n{font-family:var(--mono);font-size:.75rem;color:var(--champagne);letter-spacing:.1em}
+.step h4{font-family:var(--display);font-weight:400;font-size:1.08rem;letter-spacing:-.015em;margin-bottom:6px}
+.step p{color:var(--bone-dim);font-size:.92rem;max-width:60ch}
+
+.cta{border:1px solid var(--edge);background:var(--panel);padding:clamp(34px,6vw,68px);margin-bottom:120px}
+.cta h2{max-width:15ch}
+.btn{display:inline-block;margin-top:32px;padding:15px 30px;border:1px solid var(--champagne);color:var(--champagne);
+  text-decoration:none;font-family:var(--mono);font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;
+  transition:background .3s,color .3s}
+.btn:hover,.btn:focus-visible{background:var(--champagne);color:var(--bg)}
+footer{border-top:1px solid var(--edge);padding:40px 28px;color:var(--bone-dim)}
+.foot-in{display:flex;flex-wrap:wrap;gap:14px;justify-content:space-between}
+
+/* telemetri drone — ikut alur hero, bukan melayang di atas teks */
+.hud{display:flex;flex-wrap:wrap;gap:26px;margin-top:30px;color:var(--bone-dim);
+  font-family:var(--mono);font-size:.62rem;letter-spacing:.14em;text-transform:uppercase}
+.hud b{color:var(--champagne);font-weight:400;margin-left:8px}
+
+@media (max-width:620px){.rv{transition:opacity .85s ease,transform .85s cubic-bezier(.2,.7,.3,1)}
+/* ---------- kedalaman: konten hidup di ruang yang sama dengan terrain ---------- */
+.glow{position:fixed;inset:0;z-index:1;pointer-events:none;mix-blend-mode:screen;
+  background:radial-gradient(60% 34% at 50% 58%,rgba(203,185,148,.16),transparent 70%),
+             radial-gradient(40% 22% at 50% 62%,rgba(31,110,90,.14),transparent 72%);
+  transition:transform .6s cubic-bezier(.2,.7,.3,1)}
+
+header{transform-style:preserve-3d;will-change:transform;position:relative}
+header::before{content:'';position:absolute;top:-14%;bottom:-8%;left:-40%;right:18%;
+  transform:translateZ(-70px);pointer-events:none;
+  background:linear-gradient(100deg,rgba(7,10,12,.95) 0%,rgba(7,10,12,.86) 32%,rgba(7,10,12,.5) 58%,transparent 78%)}
+header > *{transform-style:preserve-3d}
+.coord{transform:translateZ(14px)}
+h1{transform:translateZ(72px)}
+.lede{transform:translateZ(38px)}
+.hud{transform:translateZ(22px)}
+.readout{transform:translateZ(6px)}
+
+/* huruf punya ketebalan, bukan cuma siluet datar */
+h1{
+  text-shadow:
+    0 1px 0 #10171B, 0 2px 0 #0D1418, 0 3px 0 #0B1115, 0 4px 0 #090F12,
+    0 5px 0 #070C0F, 0 10px 24px rgba(0,0,0,.8), 0 0 46px rgba(203,185,148,.14);
+}
+h1 em{
+  text-shadow:
+    0 1px 0 #4A4130, 0 2px 0 #3C3527, 0 3px 0 #2E291E, 0 4px 0 #201D15,
+    0 5px 0 #14120D, 0 10px 26px rgba(0,0,0,.8), 0 0 40px rgba(203,185,148,.4);
+}
+
+/* kartu ikut miring ke arah kursor */
+.card{transform-style:preserve-3d;will-change:transform;transition:background .4s,transform .35s cubic-bezier(.2,.7,.3,1),box-shadow .35s}
+.card:hover{box-shadow:0 26px 60px rgba(0,0,0,.6)}
+.card > *{transform:translateZ(24px)}
+
+/* baris alur kerja terangkat saat disentuh */
+.step{transition:transform .35s cubic-bezier(.2,.7,.3,1),border-color .35s}
+.step:hover{transform:translateZ(0) translateX(8px);border-bottom-color:rgba(203,185,148,.35)}
+
+.cta{transform-style:preserve-3d;box-shadow:0 34px 80px rgba(0,0,0,.55)}
+
+/* muncul dari kedalaman, bukan sekadar geser ke atas */
+.rv{opacity:0;transform:perspective(900px) rotateX(9deg) translateY(26px) translateZ(-60px)}
+.rv.in{opacity:1;transform:perspective(900px) rotateX(0) translateY(0) translateZ(0)}
+
+a:focus-visible{outline:2px solid var(--champagne);outline-offset:3px}
+@media (max-width:620px){
+  .nav-in{flex-direction:column;gap:8px;padding:12px 20px}
+  .nav-links{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+  .step{grid-template-columns:52px 1fr;gap:12px}
+  section.pad{padding:180px 28px 80px}
+  .hud{gap:14px;font-size:.58rem}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .rv{opacity:1;transform:none;transition:none}
+  header,.card,.step,.glow{transform:none!important;transition:none}
+}
+
+
+</style>
+
+<style>
+/* FORCE DROPDOWN STYLING TO FIX LAYOUT ISSUES */
+.dropdown { position: relative !important; display: inline-block !important; }
+.dropdown-content { 
+  display: none !important; 
+  position: absolute !important; 
+  top: 100% !important; 
+  left: 50% !important; 
+  transform: translateX(-50%) !important;
+  background: rgba(7,10,12,0.4) !important; 
+  min-width: 200px !important; 
+  border: 1px solid var(--edge) !important; 
+  backdrop-filter: blur(8px) !important; 
+  z-index: 9999 !important; 
+  padding: 12px 0 !important; 
+  border-radius: 6px !important; 
+  box-shadow: 0 12px 34px rgba(0,0,0,.8) !important; 
+  flex-direction: column !important;
+}
+.dropdown-content.show { display: flex !important; }
+.dropdown-content a { 
+  color: var(--bone-dim) !important; 
+  padding: 12px 24px !important; 
+  text-decoration: none !important; 
+  display: block !important; 
+  width: 100% !important;
+  font-family: var(--mono) !important;
+  font-size: 0.65rem !important; 
+  letter-spacing: .12em !important;
+  text-transform: uppercase !important;
+  transition: background .2s, color .2s !important; 
+  text-align: left !important;
+  line-height: 1.5 !important;
+}
+.dropdown-content a:hover { color: var(--champagne) !important; background: rgba(203,185,148,.08) !important; }
+@media (max-width:620px) { 
+  .dropdown-content { 
+    position: absolute !important; 
+    top: 100% !important; 
+    left: 50% !important; 
+    transform: translateX(-50%) !important; 
+    min-width: 220px !important; 
+    border: 1px solid rgba(203,185,148,0.2) !important; 
+    box-shadow: 0 10px 30px rgba(0,0,0,0.5) !important; 
+    background: rgba(7,10,12, 0.4) !important; /* Highly transparent */
+    backdrop-filter: blur(8px) !important; 
+    padding: 10px 0 !important; 
+  } 
+  .dropdown-content a { 
+    padding: 12px 20px !important; 
+    text-align: center !important; 
+  } 
+}
+</style>
+
+
+
+
+
+
+
+<style>
+/* 3D JasaTech Theme Shimmer - 3 Layer CSS Grid Overlay */
+h1, h2, h3 { 
+    display: grid !important; 
+    position: relative;
+    text-transform: uppercase !important;
+}
+
+.shadow-layer {
+    grid-area: 1 / 1;
+    z-index: 1;
+}
+
+/* 2. Base Metallic Layer */
+.rainbow-layer {
+    grid-area: 1 / 1;
+    z-index: 2;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    text-shadow: none !important;
+    
+    background: linear-gradient(90deg, #E9E6DF, #8B9296, #E9E6DF, #8B9296, #E9E6DF) !important;
+    background-size: 300% auto !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    color: transparent !important;
+    animation: rainbowMove 8s linear infinite !important;
+}
+
+/* 3. Sharp White Shine Layer */
+.shine-layer {
+    grid-area: 1 / 1;
+    z-index: 3;
+    pointer-events: none;
+    user-select: none;
+    -webkit-user-select: none;
+    text-shadow: none !important;
+    
+    background: linear-gradient(120deg, transparent 35%, rgba(255,255,255,.85) 50%, transparent 65%) !important;
+    background-size: 200% auto !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    color: transparent !important;
+    animation: shineMove 3s linear infinite !important;
+}
+
+/* Champagne Gold for emphasized text */
+.rainbow-layer em, .rainbow-layer span { 
+    text-shadow: none !important; 
+    background: linear-gradient(90deg, #CBB994, #8A7E63, #CBB994, #8A7E63, #CBB994) !important;
+    background-size: 300% auto !important;
+    -webkit-background-clip: text !important;
+    background-clip: text !important;
+    -webkit-text-fill-color: transparent !important;
+    color: transparent !important;
+}
+.shine-layer em, .shine-layer span { 
+    text-shadow: none !important; 
+}
+
+@keyframes rainbowMove {
+    from { background-position: 0% center; }
+    to { background-position: 300% center; }
+}
+
+@keyframes shineMove {
+    from { background-position: -200% center; }
+    to { background-position: 200% center; }
+}
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div class="glow" id="glow"></div>
+
+<nav>
+  <div class="nav-in">
+    <a href="index.html" class="mark" style="text-decoration: none; color: inherit;">JASA<span>TECH</span></a>
+    <div class="nav-links mono">
+      <a href="index.html">Beranda</a>
+      <a href="layanan.html">Layanan</a>
+      <div class="dropdown">
+        <a href="alur-kerja.html" class="dropbtn">Alur Kerja ▾</a>
+        <div class="dropdown-content">
+          <a href="alur-kerja.html">01. Survei Drone</a>
+          <a href="alur-web.html">02. Web & Mobile</a>
+          <a href="alur-konsultasi.html">03. Konsultasi IT</a>
+          <a href="alur-akademik.html">04. Akademik</a>
+        </div>
+      </div>
+      <a href="kontak.html">Kontak</a>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <header class="pad">
+    <div class="mono coord">0°30′40″LU &nbsp;101°26′55″BT &nbsp;·&nbsp; Pekanbaru, Riau</div>
+    <h1>Data dari udara,<br><em>sistem</em> di darat.</h1>
+    <p class="lede">Kami terbangkan drone untuk memetakan lahan, lalu membangun perangkat lunak yang membuat peta itu bisa dipakai bekerja setiap hari.</p>
+    <div class="hud">
+      <span>Alt <b id="hAlt">46 m</b></span>
+      <span>Jalur <b id="hLine">04 / 12</b></span>
+      <span>Bidikan <b id="hShot">0000</b></span>
+    </div>
+    <div class="readout">
+      <div class="cell"><b>2,4 cm</b><i class="mono">GSD per piksel</i></div>
+      <div class="cell"><b>±3 cm</b><i class="mono">Akurasi horizontal</i></div>
+      <div class="cell"><b>120 ha</b><i class="mono">Cakupan per hari</i></div>
+      <div class="cell"><b>72 jam</b><i class="mono">Ortomosaik siap</i></div>
+    </div>
+  </header>
+
+  \n<main>\n
+
+  <section id="layanan" class="pad">
+    <span class="eyebrow mono rv">Layanan</span>
+    <h2 class="rv">Empat lini kerja, satu alur data yang sama.</h2>
+    <p class="sec-intro rv">Setiap pekerjaan berangkat dari titik yang sama: apa yang perlu diketahui, dan siapa yang akan memakainya.</p>
+    <div class="grid">
+      <div class="card rv">
+        <span class="mono">01 · Udara</span>
+        <h3>Survei Drone &amp; Pemetaan GIS</h3>
+        <p>Pemotretan udara, ortomosaik, model elevasi, dan peta kontur. Diikat ke titik GCP agar bisa dipakai untuk perizinan dan perhitungan volume.</p>
+        <div class="tags"><span class="tag">Ortomosaik</span><span class="tag">DEM / DSM</span><span class="tag">Kontur</span><span class="tag">Volume galian</span></div>
+      </div>
+      <div class="card rv">
+        <span class="mono">02 · Darat</span>
+        <h3>Aplikasi Web &amp; Mobile</h3>
+        <p>Sistem informasi yang dibangun rapi dari nol — dari dashboard operasional sampai aplikasi lapangan yang tetap jalan saat sinyal hilang.</p>
+        <div class="tags"><span class="tag">Laravel</span><span class="tag">Flutter</span><span class="tag">Python</span><span class="tag">PostGIS</span></div>
+      </div>
+      <div class="card rv">
+        <span class="mono">03 · Arah</span>
+        <h3>Konsultasi IT</h3>
+        <p>Menentukan apa yang perlu dibangun lebih dulu, apa yang cukup dibeli, dan apa yang sebaiknya tidak dikerjakan sama sekali.</p>
+        <div class="tags"><span class="tag">Arsitektur</span><span class="tag">Audit sistem</span><span class="tag">Roadmap</span></div>
+      </div>
+      <div class="card rv">
+        <span class="mono">04 · Kampus</span>
+        <h3>Pendampingan Akademik</h3>
+        <p>Pendampingan metodologi, pengolahan data, dan penyusunan laporan penelitian — dengan penekanan pada pemahaman, bukan sekadar hasil jadi.</p>
+        <div class="tags"><span class="tag">Metodologi</span><span class="tag">Analisis data</span><span class="tag">Visualisasi</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="alur" class="pad">
+    <span class="eyebrow mono rv">Alur kerja survei</span>
+    <h2 class="rv">Urutannya tidak bisa ditukar.</h2>
+    <p class="sec-intro rv">Setiap tahap mengunci akurasi tahap berikutnya. Nomor di bawah menandai urutan sebenarnya di lapangan.</p>
+    <div class="steps">
+      <div class="step rv"><div class="n">01</div><div><h4>Rencana terbang</h4><p>Menentukan batas area, tinggi jelajah, dan tumpang tindih foto sesuai ketelitian yang diminta. Di sinilah GSD ditetapkan.</p></div></div>
+      <div class="step rv"><div class="n">02</div><div><h4>Pemasangan GCP</h4><p>Titik kontrol tanah dipasang dan diukur dengan GNSS RTK. Tanpa ini, peta terlihat rapi tapi tidak bisa dipertanggungjawabkan.</p></div></div>
+      <div class="step rv"><div class="n">03</div><div><h4>Akuisisi udara</h4><p>Penerbangan jalur demi jalur. Cuaca, arah bayangan, dan sisa baterai dicatat karena semuanya memengaruhi kualitas hasil.</p></div></div>
+      <div class="step rv"><div class="n">04</div><div><h4>Pengolahan fotogrametri</h4><p>Foto disatukan menjadi awan titik, model elevasi, lalu ortomosaik. Laporan akurasi ikut diserahkan, bukan disembunyikan.</p></div></div>
+      <div class="step rv"><div class="n">05</div><div><h4>Serah terima data</h4><p>Peta, berkas GIS, dan bila diperlukan dashboard untuk membacanya. Data diserahkan dalam format yang bisa Anda buka sendiri.</p></div></div>
+    </div>
+  </section>
+
+    <section id="kontak" class="pad">
+    <div class="cta rv">
+      <span class="eyebrow mono">Mulai proyek</span>
+      <h2>Konsultasikan kebutuhan Anda.</h2>
+      <p class="sec-intro">Kirim detail perkiraan luas lahan yang ingin dipetakan, atau diskusikan kebutuhan pengembangan sistem perangkat lunak Anda langsung bersama ahlinya.</p>
+      
+      <div style="margin-top: 42px; padding-top: 24px; border-top: 1px solid var(--edge);">
+        <p style="color: var(--bone); font-family: var(--display); font-size: 1.2rem; font-weight: 400; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.1em;">Sandy</p>
+        <p class="mono" style="color: var(--champagne-dim); margin-bottom: 24px;">Pilot Drone, Developer, & Konsultan IT/Akademik</p>
+        
+        <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+          <a class="btn" href="https://wa.me/6282288424345" style="margin-top: 0;">WA: 0822-8842-4345</a>
+          <a class="btn" href="mailto:jasatech63@gmail.com" style="margin-top: 0;">Email: jasatech63@gmail.com</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  \n</main>\n<footer class="pad">
+    <div class="foot-in mono">
+      <span>JASATECH · Pekanbaru, Riau</span>
+      <span>Survei udara · GIS · Perangkat lunak</span>
+    </div>
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canvas = document.getElementById('scene');
+  if(!window.THREE) return;
+
+  const renderer = new THREE.WebGLRenderer({canvas, antialias:false, alpha:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.setSize(innerWidth, innerHeight);
+
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x070A0C, 0.0105);
+  const camera = new THREE.PerspectiveCamera(48, innerWidth/innerHeight, 0.1, 900);
+
+  const SEG = innerWidth < 700 ? 150 : 260;
+  const SIZE = 320, HALF = SIZE/2, AMP = 30.0;
+
+  /* ---------- terrain ---------- */
+  const common = `
+    uniform float uTime, uScan, uAmp;
+    varying float vH; varying float vD;
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453123); }
+    float vnoise(vec2 p){
+      vec2 i = floor(p), f = fract(p); vec2 u = f*f*(3.0-2.0*f);
+      return mix(mix(hash(i), hash(i+vec2(1.,0.)), u.x),
+                 mix(hash(i+vec2(0.,1.)), hash(i+vec2(1.,1.)), u.x), u.y);
+    }
+    float fbm(vec2 p){ float a=0.5,s=0.0; mat2 m=mat2(1.62,1.2,-1.2,1.62);
+      for(int i=0;i<6;i++){ s+=a*vnoise(p); p=m*p; a*=0.5; } return s; }
+    float terrain(vec2 p){
+      float base = fbm(p*0.012);
+      float ridge = 1.0 - abs(fbm(p*0.03) - 0.5)*2.0;
+      return (base*0.75 + ridge*ridge*0.42) * uAmp;
+    }`;
+
+  const vert = common + `
+    void main(){
+      vec3 pos = position;
+      pos.z = terrain(pos.xy);
+      vH = pos.z / max(uAmp, 0.001);
+      vD = clamp((pos.y + ${HALF.toFixed(1)}) / ${SIZE.toFixed(1)}, 0.0, 1.0);
+      vec4 mv = modelViewMatrix * vec4(pos,1.0);
+      gl_PointSize = 1.45 * (300.0 / max(-mv.z, 1.0));
+      gl_Position = projectionMatrix * mv;
+    }`;
+
+  const reveal = `
+    float band = 1.0 - smoothstep(0.0, 0.040, abs(vD - uScan));
+    float done = smoothstep(uScan + 0.004, uScan - 0.09, vD);`;
+
+  const ramp = `
+    vec3 elevColor(float h){
+      vec3 c = mix(cLow, cMid, smoothstep(0.10, 0.48, h));
+      c = mix(c, cHigh, smoothstep(0.54, 0.92, h));
+      return c;
+    }`;
+
+  const meshFrag = `precision highp float;
+    uniform vec3 cLow, cMid, cHigh;` + common + ramp + `
+    void main(){
+      ${reveal}
+      float lines = vH * 18.0;
+      float f = fract(lines);
+      float w = fwidth(lines) * 1.4;
+      float contour = 1.0 - smoothstep(0.0, w, min(f, 1.0 - f));
+      vec3 col = elevColor(vH);
+      float a = contour * (0.34 * done + 0.90 * band) + band * 0.07;
+      if(a < 0.004) discard;
+      gl_FragColor = vec4(col, a);
+    }`;
+
+  const pointFrag = `precision highp float;
+    uniform vec3 cLow, cMid, cHigh;` + common + ramp + `
+    void main(){
+      ${reveal}
+      vec2 c = gl_PointCoord - 0.5;
+      if(dot(c,c) > 0.25) discard;
+      vec3 col = elevColor(vH);
+      float a = 0.11 * done + 0.62 * band;
+      if(a < 0.004) discard;
+      gl_FragColor = vec4(col, a);
+    }`;
+
+  const U = {
+    uTime:{value:0}, uScan:{value:0}, uAmp:{value:AMP},
+    cLow:{value:new THREE.Color(0x1F6E5A)},
+    cMid:{value:new THREE.Color(0x6E8C46)},
+    cHigh:{value:new THREE.Color(0xCBB994)}
+  };
+
+  const geo = new THREE.PlaneBufferGeometry(SIZE, SIZE, SEG, SEG);
+  const meshMat = new THREE.ShaderMaterial({uniforms:U, vertexShader:vert, fragmentShader:meshFrag,
+    transparent:true, depthWrite:false, blending:THREE.AdditiveBlending, extensions:{derivatives:true}});
+  const ground = new THREE.Mesh(geo, meshMat);
+  ground.rotation.x = -Math.PI/2; scene.add(ground);
+
+  const ptMat = new THREE.ShaderMaterial({uniforms:U, vertexShader:vert, fragmentShader:pointFrag,
+    transparent:true, depthWrite:false, blending:THREE.AdditiveBlending});
+  const cloud = new THREE.Points(geo, ptMat);
+  cloud.rotation.x = -Math.PI/2; cloud.position.y = 0.3; scene.add(cloud);
+
+  /* ---------- drone ---------- */
+  const WARM = 0xCBB994, COOL = 0x8FA3AB;
+  const drone = new THREE.Group();
+  const lineMat = new THREE.LineBasicMaterial({color:WARM, transparent:true, opacity:.85});
+  const bodyMat = new THREE.MeshBasicMaterial({color:0x11171B});
+
+  function edged(g, mat){
+    const grp = new THREE.Group();
+    grp.add(new THREE.Mesh(g, bodyMat));
+    grp.add(new THREE.LineSegments(new THREE.EdgesGeometry(g), mat || lineMat));
+    return grp;
+  }
+
+  drone.add(edged(new THREE.BoxGeometry(5.2, 1.7, 3.4)));
+
+  const armMat = new THREE.LineBasicMaterial({color:COOL, transparent:true, opacity:.75});
+  const rotors = [];
+  [[1,1],[1,-1],[-1,1],[-1,-1]].forEach(([sx,sz]) => {
+    const ax = sx*5.4, az = sz*4.4;
+    const arm = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(sx*1.9, 0, sz*1.2), new THREE.Vector3(ax, .3, az)
+    ]);
+    drone.add(new THREE.Line(arm, armMat));
+
+    const hub = edged(new THREE.CylinderGeometry(.55,.55,.9,8));
+    hub.position.set(ax, .5, az); drone.add(hub);
+
+    const disc = new THREE.Mesh(
+      new THREE.RingGeometry(1.1, 3.5, 28),
+      new THREE.MeshBasicMaterial({color:COOL, transparent:true, opacity:.13,
+        side:THREE.DoubleSide, blending:THREE.AdditiveBlending, depthWrite:false})
+    );
+    disc.rotation.x = -Math.PI/2; disc.position.set(ax, 1.05, az);
+    drone.add(disc); rotors.push(disc);
+  });
+
+  // gimbal kamera
+  const gimbal = edged(new THREE.SphereGeometry(1.15, 12, 10));
+  gimbal.position.set(1.0, -1.5, 0); drone.add(gimbal);
+
+  const ALT = 46;
+  // berkas pemindaian dari kamera ke tanah
+  const beam = new THREE.Mesh(
+    new THREE.ConeGeometry(15, ALT, 28, 1, true),
+    new THREE.MeshBasicMaterial({color:WARM, transparent:true, opacity:.045,
+      side:THREE.DoubleSide, blending:THREE.AdditiveBlending, depthWrite:false})
+  );
+  beam.position.y = -ALT/2 - 1.5; beam.position.x = 1.0; drone.add(beam);
+
+  // jejak jalur terbang
+  const TRAIL = 90;
+  const trailPos = new Float32Array(TRAIL*3);
+  const trailGeo = new THREE.BufferGeometry();
+  trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
+  const trail = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({
+    color:WARM, transparent:true, opacity:.22, blending:THREE.AdditiveBlending}));
+  scene.add(trail);
+
+  scene.add(drone);
+
+  /* ---------- interaksi ---------- */
+  let mx=0,my=0,tmx=0,tmy=0,scrollN=0;
+  addEventListener('pointermove', e => {
+    tmx = e.clientX/innerWidth - .5; tmy = e.clientY/innerHeight - .5;
+  }, {passive:true});
+  addEventListener('scroll', () => {
+    const max = document.body.scrollHeight - innerHeight;
+    scrollN = max > 0 ? Math.min(scrollY/max, 1) : 0;
+  }, {passive:true});
+  addEventListener('resize', () => {
+    renderer.setSize(innerWidth, innerHeight);
+    camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+  });
+
+  const elAlt = document.getElementById('hAlt');
+  const elLine = document.getElementById('hLine');
+  const elShot = document.getElementById('hShot');
+  let lastHud = 0;
+
+  const hero = document.querySelector('header');
+  const glow = document.getElementById('glow');
+
+  // kemiringan kartu mengikuti kursor
+  if(!reduce){
+    document.querySelectorAll('.card').forEach(card => {
+      card.addEventListener('pointermove', e => {
+        const r = card.getBoundingClientRect();
+        const px = (e.clientX - r.left)/r.width - .5;
+        const py = (e.clientY - r.top)/r.height - .5;
+        card.style.transform = 'rotateY(' + (px*7).toFixed(2) + 'deg) rotateX(' +
+          (-py*7).toFixed(2) + 'deg) translateZ(16px)';
+      });
+      card.addEventListener('pointerleave', () => { card.style.transform = ''; });
+    });
+  }
+
+  const picker = document.getElementById('fontpick');
+  if(picker){
+    picker.addEventListener('click', e => {
+      const b = e.target.closest('button'); if(!b) return;
+      document.documentElement.style.setProperty('--display', b.dataset.f);
+      picker.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    });
+  }
+
+  const clock = new THREE.Clock();
+  function frame(){
+    const t = reduce ? 7.4 : clock.getElapsedTime();
+    U.uTime.value = t;
+    const scan = reduce ? 0.55 : (t*0.075) % 1.30;
+    U.uScan.value = scan;
+
+    // drone mengikuti garis pindai, menyapu kiri-kanan seperti jalur terbang
+    const dz = HALF - scan*SIZE;
+    const dx = Math.sin(t*0.85) * 92;
+    drone.position.set(dx, ALT, dz);
+    drone.rotation.y = Math.cos(t*0.85) > 0 ? -0.12 : Math.PI + 0.12;
+    drone.rotation.z = -Math.cos(t*0.85) * 0.10;
+    drone.position.y += Math.sin(t*1.7) * 0.5;
+    rotors.forEach((r,i) => r.rotation.z += (i%2 ? .6 : -.6));
+
+    trailPos.copyWithin(0, 3);
+    trailPos[TRAIL*3-3] = drone.position.x;
+    trailPos[TRAIL*3-2] = drone.position.y - 1.2;
+    trailPos[TRAIL*3-1] = drone.position.z;
+    trailGeo.attributes.position.needsUpdate = true;
+
+    mx += (tmx-mx)*.045; my += (tmy-my)*.045;
+
+    // konten HTML memakai sudut pandang yang sama dengan kamera 3D
+    if(hero) hero.style.transform =
+      'rotateY(' + (mx*5).toFixed(3) + 'deg) rotateX(' + (-my*3.4).toFixed(3) + 'deg)';
+    if(glow) glow.style.transform =
+      'translate(' + (-mx*46).toFixed(1) + 'px,' + (-my*26).toFixed(1) + 'px)';
+    camera.position.set(mx*26, 50 - scrollN*14, 116 - scrollN*20);
+    camera.lookAt(mx*10, 30 - scrollN*16 + my*8, -60);
+
+    if(t - lastHud > 0.25 && elShot){
+      lastHud = t;
+      elAlt.textContent = (ALT + Math.round(Math.sin(t*1.7)*2)) + ' m';
+      elLine.textContent = String(Math.min(12, Math.floor(scan*12)+1)).padStart(2,'0') + ' / 12';
+      elShot.textContent = String(Math.floor(t*3.4) % 10000).padStart(4,'0');
+    }
+
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  frame();
+
+  const io = new IntersectionObserver(es => {
+    es.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, {threshold:.18});
+  document.querySelectorAll('.rv').forEach((el,i) => {
+    el.style.transitionDelay = (i%4)*70 + 'ms'; io.observe(el);
+  });
+})();
+</script>
+
+<script>
+// Handle Dropdown Click
+document.addEventListener('DOMContentLoaded', () => {
+  const dropBtn = document.querySelector('.dropbtn');
+  const dropContent = document.querySelector('.dropdown-content');
+  if(dropBtn && dropContent) {
+    dropBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      dropContent.classList.toggle('show');
+    });
+    
+    // Close dropdown when clicking outside
+    document.addEventListener('click', (e) => {
+      if(!e.target.closest('.dropdown')) {
+        dropContent.classList.remove('show');
+      }
+    });
+  }
+});
+</script>
+
+
+<script>
+// Apply 3-Layer CSS Grid Overlay for Rainbow Shimmer Text
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('h1, h2, h3').forEach(el => {
+        if(el.querySelector('.rainbow-layer')) return;
+        
+        const originalHTML = el.innerHTML;
+        // If it was already processed by previous script, extract just the shadow-layer innerHTML
+        let cleanHTML = originalHTML;
+        const existingShadow = el.querySelector('.shadow-layer');
+        if (existingShadow) {
+            cleanHTML = existingShadow.innerHTML;
+        }
+
+        el.innerHTML = '';
+        
+        const shadowLayer = document.createElement('span');
+        shadowLayer.className = 'shadow-layer';
+        shadowLayer.innerHTML = cleanHTML;
+        
+        const rainbowLayer = document.createElement('span');
+        rainbowLayer.className = 'rainbow-layer';
+        rainbowLayer.setAttribute('aria-hidden', 'true');
+        rainbowLayer.innerHTML = cleanHTML;
+
+        const shineLayer = document.createElement('span');
+        shineLayer.className = 'shine-layer';
+        shineLayer.setAttribute('aria-hidden', 'true');
+        shineLayer.innerHTML = cleanHTML;
+        
+        el.appendChild(shadowLayer);
+        el.appendChild(rainbowLayer);
+        el.appendChild(shineLayer);
+    });
+});
+</script>
+</body>
+</html>
